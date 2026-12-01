@@ -1,4 +1,4 @@
-# [Nama Proyek / Modul, misal: BMT Connect — Modul Pendataan Penerima Manfaat]
+# [Modul Pendataan Penerima Manfaat]
 
 Sistem informasi terpadu untuk pengelolaan dan validasi data calon penerima manfaat yang dilengkapi dengan kontrol akses berbasis wilayah (RBAC), deteksi duplikasi data otomatis, pencatatan *audit log* sesuai regulasi UU PDP, serta integrasi REST API.
 
