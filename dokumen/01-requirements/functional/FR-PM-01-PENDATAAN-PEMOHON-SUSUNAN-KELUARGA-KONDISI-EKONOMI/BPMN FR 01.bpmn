@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_FR_PM_01"
+                  targetNamespace="https://bmtconnect.example/bpmn">
+  <bpmn:process id="Process_FR_PM_01" name="FR-PM-01 - Pendataan Pemohon, Susunan Keluarga (1 KK) dan Kondisi Ekonomi" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_FR_PM_01">
+      <bpmn:lane id="Lane_Petugas" name="Admin Pendataan / Staf Operasional (Petugas)">
+        <bpmn:flowNodeRef>StartEvent_BukaForm</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_BukaTab</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_JenisPemohon</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_IsiDataPerorangan</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_IsiAnggotaKK</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_IsiDataLembaga</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_IsiEkonomi</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Simpan</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PerbaikiData</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_Selesai</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Sistem" name="Sistem BMT Connect">
+        <bpmn:flowNodeRef>Gateway_Validasi</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_TampilkanError</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_GenerateRegistrasi</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_CekDuplikasi</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_SimpanData</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_LogAudit</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="StartEvent_BukaForm" name="Mulai"/>
+    <bpmn:userTask id="Task_BukaTab" name="Buka tab &quot;Pemohon Baru&quot;"/>
+    <bpmn:exclusiveGateway id="Gateway_JenisPemohon" name="Jenis pemohon?" gatewayDirection="Diverging"/>
+    <bpmn:userTask id="Task_IsiDataPerorangan" name="Isi nama, NIK, No. KK, dan alamat domisili"/>
+    <bpmn:userTask id="Task_IsiAnggotaKK" name="Isi susunan anggota keluarga dalam 1 KK"/>
+    <bpmn:userTask id="Task_IsiDataLembaga" name="Isi nama lembaga, penanggung jawab, dan nomor kontak"/>
+    <bpmn:userTask id="Task_IsiEkonomi" name="Isi kondisi ekonomi dan tujuan bantuan"/>
+    <bpmn:exclusiveGateway id="Gateway_Simpan" name="Klik &quot;Simpan &amp; Cek Duplikasi&quot;?" gatewayDirection="Diverging"/>
+    <bpmn:exclusiveGateway id="Gateway_Validasi" name="Format wajib valid?" gatewayDirection="Diverging"/>
+    <bpmn:serviceTask id="Task_TampilkanError" name="Tampilkan pesan validasi inline pada kolom bermasalah"/>
+    <bpmn:userTask id="Task_PerbaikiData" name="Perbaiki data pada formulir"/>
+    <bpmn:serviceTask id="Task_GenerateRegistrasi" name="Generate nomor registrasi unik BMT-PM-YYYYMM-XXXX"/>
+    <bpmn:serviceTask id="Task_CekDuplikasi" name="Jalankan pemeriksaan data ganda (FR-PM-02)"/>
+    <bpmn:serviceTask id="Task_SimpanData" name="Simpan data dengan status awal Draft/Diajukan"/>
+    <bpmn:serviceTask id="Task_LogAudit" name="Catat log audit CREATE (FR-PM-06)"/>
+    <bpmn:endEvent id="EndEvent_Selesai" name="Selesai"/>
+
+    <bpmn:sequenceFlow id="Flow_01" sourceRef="StartEvent_BukaForm" targetRef="Task_BukaTab"/>
+    <bpmn:sequenceFlow id="Flow_02" sourceRef="Task_BukaTab" targetRef="Gateway_JenisPemohon"/>
+    <bpmn:sequenceFlow id="Flow_03" name="Perorangan / Keluarga" sourceRef="Gateway_JenisPemohon" targetRef="Task_IsiDataPerorangan"/>
+    <bpmn:sequenceFlow id="Flow_04" sourceRef="Task_IsiDataPerorangan" targetRef="Task_IsiAnggotaKK"/>
+    <bpmn:sequenceFlow id="Flow_05" sourceRef="Task_IsiAnggotaKK" targetRef="Task_IsiEkonomi"/>
+    <bpmn:sequenceFlow id="Flow_06" name="Lembaga" sourceRef="Gateway_JenisPemohon" targetRef="Task_IsiDataLembaga"/>
+    <bpmn:sequenceFlow id="Flow_07" sourceRef="Task_IsiDataLembaga" targetRef="Task_IsiEkonomi"/>
+    <bpmn:sequenceFlow id="Flow_08" sourceRef="Task_IsiEkonomi" targetRef="Gateway_Simpan"/>
+    <bpmn:sequenceFlow id="Flow_09" name="Belum / tidak" sourceRef="Gateway_Simpan" targetRef="Task_IsiEkonomi"/>
+    <bpmn:sequenceFlow id="Flow_10" name="Ya" sourceRef="Gateway_Simpan" targetRef="Gateway_Validasi"/>
+    <bpmn:sequenceFlow id="Flow_11" name="Tidak valid" sourceRef="Gateway_Validasi" targetRef="Task_TampilkanError"/>
+    <bpmn:sequenceFlow id="Flow_12" sourceRef="Task_TampilkanError" targetRef="Task_PerbaikiData"/>
+    <bpmn:sequenceFlow id="Flow_13" sourceRef="Task_PerbaikiData" targetRef="Task_IsiEkonomi"/>
+    <bpmn:sequenceFlow id="Flow_14" name="Valid" sourceRef="Gateway_Validasi" targetRef="Task_GenerateRegistrasi"/>
+    <bpmn:sequenceFlow id="Flow_15" sourceRef="Task_GenerateRegistrasi" targetRef="Task_CekDuplikasi"/>
+    <bpmn:sequenceFlow id="Flow_16" sourceRef="Task_CekDuplikasi" targetRef="Task_SimpanData"/>
+    <bpmn:sequenceFlow id="Flow_17" sourceRef="Task_SimpanData" targetRef="Task_LogAudit"/>
+    <bpmn:sequenceFlow id="Flow_18" sourceRef="Task_LogAudit" targetRef="EndEvent_Selesai"/>
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_FR_PM_01">
+    <bpmndi:BPMNPlane id="BPMNPlane_FR_PM_01" bpmnElement="Process_FR_PM_01">
+      <bpmndi:BPMNShape id="Shape_Lane_Petugas" bpmnElement="Lane_Petugas" isHorizontal="true">
+        <dc:Bounds x="80" y="80" width="1720" height="330"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Sistem" bpmnElement="Lane_Sistem" isHorizontal="true">
+        <dc:Bounds x="80" y="410" width="1720" height="280"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_Start" bpmnElement="StartEvent_BukaForm">
+        <dc:Bounds x="130" y="220" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_BukaTab" bpmnElement="Task_BukaTab">
+        <dc:Bounds x="210" y="198" width="130" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Jenis" bpmnElement="Gateway_JenisPemohon" isMarkerVisible="true">
+        <dc:Bounds x="390" y="213" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Perorangan" bpmnElement="Task_IsiDataPerorangan">
+        <dc:Bounds x="500" y="115" width="175" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Anggota" bpmnElement="Task_IsiAnggotaKK">
+        <dc:Bounds x="720" y="115" width="175" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lembaga" bpmnElement="Task_IsiDataLembaga">
+        <dc:Bounds x="610" y="295" width="190" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Ekonomi" bpmnElement="Task_IsiEkonomi">
+        <dc:Bounds x="950" y="198" width="175" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Simpan" bpmnElement="Gateway_Simpan" isMarkerVisible="true">
+        <dc:Bounds x="1190" y="213" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Perbaiki" bpmnElement="Task_PerbaikiData">
+        <dc:Bounds x="1320" y="300" width="155" height="70"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End" bpmnElement="EndEvent_Selesai">
+        <dc:Bounds x="1680" y="532" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_Validasi" bpmnElement="Gateway_Validasi" isMarkerVisible="true">
+        <dc:Bounds x="1300" y="520" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Error" bpmnElement="Task_TampilkanError">
+        <dc:Bounds x="1180" y="600" width="185" height="65"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Generate" bpmnElement="Task_GenerateRegistrasi">
+        <dc:Bounds x="1390" y="445" width="180" height="70"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Duplikasi" bpmnElement="Task_CekDuplikasi">
+        <dc:Bounds x="1585" y="445" width="170" height="70"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_SimpanData" bpmnElement="Task_SimpanData">
+        <dc:Bounds x="1390" y="585" width="180" height="65"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Audit" bpmnElement="Task_LogAudit">
+        <dc:Bounds x="1600" y="585" width="165" height="65"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Edge_01" bpmnElement="Flow_01"><di:waypoint x="166" y="238"/><di:waypoint x="210" y="238"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_02" bpmnElement="Flow_02"><di:waypoint x="340" y="238"/><di:waypoint x="390" y="238"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_03" bpmnElement="Flow_03"><di:waypoint x="415" y="213"/><di:waypoint x="415" y="155"/><di:waypoint x="500" y="155"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_04" bpmnElement="Flow_04"><di:waypoint x="675" y="155"/><di:waypoint x="720" y="155"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_05" bpmnElement="Flow_05"><di:waypoint x="895" y="155"/><di:waypoint x="920" y="155"/><di:waypoint x="920" y="238"/><di:waypoint x="950" y="238"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_06" bpmnElement="Flow_06"><di:waypoint x="415" y="263"/><di:waypoint x="415" y="335"/><di:waypoint x="610" y="335"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_07" bpmnElement="Flow_07"><di:waypoint x="800" y="335"/><di:waypoint x="875" y="335"/><di:waypoint x="875" y="238"/><di:waypoint x="950" y="238"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_08" bpmnElement="Flow_08"><di:waypoint x="1125" y="238"/><di:waypoint x="1190" y="238"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_09" bpmnElement="Flow_09"><di:waypoint x="1215" y="263"/><di:waypoint x="1215" y="390"/><di:waypoint x="1035" y="390"/><di:waypoint x="1035" y="278"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_10" bpmnElement="Flow_10"><di:waypoint x="1240" y="238"/><di:waypoint x="1270" y="238"/><di:waypoint x="1270" y="545"/><di:waypoint x="1300" y="545"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_11" bpmnElement="Flow_11"><di:waypoint x="1325" y="570"/><di:waypoint x="1325" y="580"/><di:waypoint x="1272" y="580"/><di:waypoint x="1272" y="600"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_12" bpmnElement="Flow_12"><di:waypoint x="1272" y="665"/><di:waypoint x="1272" y="685"/><di:waypoint x="1397" y="685"/><di:waypoint x="1397" y="370"/><di:waypoint x="1397" y="370"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_13" bpmnElement="Flow_13"><di:waypoint x="1320" y="335"/><di:waypoint x="1125" y="335"/><di:waypoint x="1125" y="278"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_14" bpmnElement="Flow_14"><di:waypoint x="1350" y="545"/><di:waypoint x="1370" y="545"/><di:waypoint x="1370" y="480"/><di:waypoint x="1390" y="480"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_15" bpmnElement="Flow_15"><di:waypoint x="1570" y="480"/><di:waypoint x="1585" y="480"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_16" bpmnElement="Flow_16"><di:waypoint x="1670" y="515"/><di:waypoint x="1670" y="550"/><di:waypoint x="1480" y="550"/><di:waypoint x="1480" y="585"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_17" bpmnElement="Flow_17"><di:waypoint x="1570" y="617"/><di:waypoint x="1600" y="617"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_18" bpmnElement="Flow_18"><di:waypoint x="1765" y="617"/><di:waypoint x="1780" y="617"/><di:waypoint x="1780" y="550"/><di:waypoint x="1716" y="550"/></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
