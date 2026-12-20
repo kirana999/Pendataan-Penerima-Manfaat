@@ -26,7 +26,7 @@ Aplikasi dibangun menggunakan pendekatan terpadu (*monolith*) dengan rincian tek
 ---
 
 ### Desain UI / Mockup
-- [Lihat Desain Figma](https://www.figma.com/file/xxxx/nama-file)
+- [Lihat Desain Figma](https://www.figma.com/design/0815laWssd4Bv3ddKuhRRm/Project-BTMZ?node-id=4311-2&p=f&t=oernGRjNKnyP8DRB-0)
 
 ---
 
