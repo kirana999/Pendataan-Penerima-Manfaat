@@ -25,6 +25,11 @@ Aplikasi dibangun menggunakan pendekatan terpadu (*monolith*) dengan rincian tek
 
 ---
 
+### Desain UI / Mockup
+- [Lihat Desain Figma](https://www.figma.com/file/xxxx/nama-file)
+
+---
+
 ## 📂 Indeks Dokumentasi (`docs/`)
 
 Seluruh dokumen proyek disusun dalam format Markdown dan dapat diakses langsung melalui tautan berikut:

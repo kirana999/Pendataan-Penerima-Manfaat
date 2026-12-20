@@ -1,0 +1,408 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_Collab_FR_K9_004" targetNamespace="http://bmtz.example/bpmn" name="FR-K9-004 Pencarian, Filter dan Rekap">
+  <bpmn:collaboration id="Collab_FR_K9_004">
+    <bpmn:participant id="Participant_04_A" name="Pencarian dan Pemfilteran Daftar Pemohon" processRef="Process_04_Daftar" />
+    <bpmn:participant id="Participant_04_B" name="Rekapitulasi Pendataan (Agregat)" processRef="Process_04_Rekap" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_04_Daftar" name="Pencarian dan Pemfilteran Daftar Pemohon" isExecutable="false">
+    <bpmn:documentation>FR-K9-004 | Acuan: SRS-REQ-05, BR-04-01 s.d. BR-04-08, BR-04-12, BR-04-13. Pencarian (nama, no. registrasi, NIK), filter (kategori, status, rentang tanggal), NIK/No. KK tersamar.</bpmn:documentation>
+    <bpmn:laneSet id="Process_04_Daftar_LaneSet">
+      <bpmn:lane id="Lane_04_A_Admin" name="Admin Pendataan">
+        <bpmn:flowNodeRef>A_S1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>A_T1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>A_T2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>A_T8</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_04_A_Sistem" name="Sistem BMT Connect">
+        <bpmn:flowNodeRef>A_G1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>A_T3</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>A_T4</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>A_G2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>A_T5</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>A_E1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>A_G3</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>A_T6</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>A_E2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>A_T7</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>A_T9</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>A_E3</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="A_S1" name="Admin membuka halaman Daftar Pemohon">
+      <bpmn:outgoing>F04A_01</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="A_T1" name="Isi kata kunci dan pilih filter (kategori, status, rentang tanggal)">
+      <bpmn:incoming>F04A_01</bpmn:incoming>
+      <bpmn:incoming>F04A_06</bpmn:incoming>
+      <bpmn:outgoing>F04A_02</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="A_T2" name="Klik Cari / Terapkan filter">
+      <bpmn:incoming>F04A_02</bpmn:incoming>
+      <bpmn:outgoing>F04A_03</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="A_G1" name="Rentang tanggal valid?">
+      <bpmn:incoming>F04A_03</bpmn:incoming>
+      <bpmn:outgoing>F04A_04</bpmn:outgoing>
+      <bpmn:outgoing>F04A_05</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="A_T3" name="Tampilkan pesan: Tanggal akhir tidak boleh sebelum tanggal awal.">
+      <bpmn:incoming>F04A_05</bpmn:incoming>
+      <bpmn:outgoing>F04A_06</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="A_T4" name="Jalankan pencarian dan filter pada data pemohon">
+      <bpmn:incoming>F04A_04</bpmn:incoming>
+      <bpmn:outgoing>F04A_07</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="A_G2" name="Data berhasil dimuat?">
+      <bpmn:incoming>F04A_07</bpmn:incoming>
+      <bpmn:outgoing>F04A_08</bpmn:outgoing>
+      <bpmn:outgoing>F04A_09</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="A_T5" name="Tampilkan pesan galat tanpa data parsial">
+      <bpmn:incoming>F04A_09</bpmn:incoming>
+      <bpmn:outgoing>F04A_10</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="A_E1" name="Gagal memuat data">
+      <bpmn:incoming>F04A_10</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="A_G3" name="Ada hasil?">
+      <bpmn:incoming>F04A_08</bpmn:incoming>
+      <bpmn:outgoing>F04A_11</bpmn:outgoing>
+      <bpmn:outgoing>F04A_12</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="A_T6" name="Tampilkan keadaan kosong: Data tidak ditemukan.">
+      <bpmn:incoming>F04A_12</bpmn:incoming>
+      <bpmn:outgoing>F04A_13</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="A_E2" name="Hasil kosong">
+      <bpmn:incoming>F04A_13</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="A_T7" name="Tampilkan tabel (NIK dan No. KK tersamar, 20 baris per halaman)">
+      <bpmn:incoming>F04A_11</bpmn:incoming>
+      <bpmn:outgoing>F04A_14</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="A_T8" name="Buka detail pemohon (opsional)">
+      <bpmn:incoming>F04A_14</bpmn:incoming>
+      <bpmn:outgoing>F04A_15</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="A_T9" name="Catat VIEW_DETAIL ke log audit dan tampilkan detail">
+      <bpmn:incoming>F04A_15</bpmn:incoming>
+      <bpmn:outgoing>F04A_16</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="A_E3" name="Selesai">
+      <bpmn:incoming>F04A_16</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="F04A_01" sourceRef="A_S1" targetRef="A_T1" />
+    <bpmn:sequenceFlow id="F04A_02" sourceRef="A_T1" targetRef="A_T2" />
+    <bpmn:sequenceFlow id="F04A_03" sourceRef="A_T2" targetRef="A_G1" />
+    <bpmn:sequenceFlow id="F04A_04" name="Ya" sourceRef="A_G1" targetRef="A_T4" />
+    <bpmn:sequenceFlow id="F04A_05" name="Tidak" sourceRef="A_G1" targetRef="A_T3" />
+    <bpmn:sequenceFlow id="F04A_06" sourceRef="A_T3" targetRef="A_T1" />
+    <bpmn:sequenceFlow id="F04A_07" sourceRef="A_T4" targetRef="A_G2" />
+    <bpmn:sequenceFlow id="F04A_08" name="Ya" sourceRef="A_G2" targetRef="A_G3" />
+    <bpmn:sequenceFlow id="F04A_09" name="Tidak" sourceRef="A_G2" targetRef="A_T5" />
+    <bpmn:sequenceFlow id="F04A_10" sourceRef="A_T5" targetRef="A_E1" />
+    <bpmn:sequenceFlow id="F04A_11" name="Ya" sourceRef="A_G3" targetRef="A_T7" />
+    <bpmn:sequenceFlow id="F04A_12" name="Tidak" sourceRef="A_G3" targetRef="A_T6" />
+    <bpmn:sequenceFlow id="F04A_13" sourceRef="A_T6" targetRef="A_E2" />
+    <bpmn:sequenceFlow id="F04A_14" sourceRef="A_T7" targetRef="A_T8" />
+    <bpmn:sequenceFlow id="F04A_15" sourceRef="A_T8" targetRef="A_T9" />
+    <bpmn:sequenceFlow id="F04A_16" sourceRef="A_T9" targetRef="A_E3" />
+  </bpmn:process>
+  <bpmn:process id="Process_04_Rekap" name="Rekapitulasi Pendataan (Agregat)" isExecutable="false">
+    <bpmn:documentation>FR-K9-004 | Acuan: SRS-REQ-05, BR-04-04, BR-04-09, BR-04-10, BR-04-13. Rekap per kategori, jenis pemohon, status, dan periode; tanpa PII dan tanpa nominal.</bpmn:documentation>
+    <bpmn:laneSet id="Process_04_Rekap_LaneSet">
+      <bpmn:lane id="Lane_04_B_Admin" name="Admin Pendataan">
+        <bpmn:flowNodeRef>B_S1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B_T1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B_T2</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_04_B_Sistem" name="Sistem BMT Connect">
+        <bpmn:flowNodeRef>B_G1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B_T3</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B_T4</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B_G2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B_T5</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B_E1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B_T6</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B_E2</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="B_S1" name="Admin membuka Rekap Pendataan">
+      <bpmn:outgoing>F04B_01</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="B_T1" name="Pilih periode (opsional)">
+      <bpmn:incoming>F04B_01</bpmn:incoming>
+      <bpmn:incoming>F04B_06</bpmn:incoming>
+      <bpmn:outgoing>F04B_02</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="B_T2" name="Klik Terapkan">
+      <bpmn:incoming>F04B_02</bpmn:incoming>
+      <bpmn:outgoing>F04B_03</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="B_G1" name="Periode valid?">
+      <bpmn:incoming>F04B_03</bpmn:incoming>
+      <bpmn:outgoing>F04B_04</bpmn:outgoing>
+      <bpmn:outgoing>F04B_05</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="B_T3" name="Tampilkan pesan: Tanggal akhir tidak boleh sebelum tanggal awal.">
+      <bpmn:incoming>F04B_05</bpmn:incoming>
+      <bpmn:outgoing>F04B_06</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="B_T4" name="Hitung agregat per kategori, jenis pemohon, status, dan periode">
+      <bpmn:incoming>F04B_04</bpmn:incoming>
+      <bpmn:outgoing>F04B_07</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="B_G2" name="Data berhasil dimuat?">
+      <bpmn:incoming>F04B_07</bpmn:incoming>
+      <bpmn:outgoing>F04B_08</bpmn:outgoing>
+      <bpmn:outgoing>F04B_09</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="B_T5" name="Tampilkan pesan galat tanpa data parsial">
+      <bpmn:incoming>F04B_09</bpmn:incoming>
+      <bpmn:outgoing>F04B_10</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="B_E1" name="Gagal memuat rekap">
+      <bpmn:incoming>F04B_10</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="B_T6" name="Tampilkan rekap tanpa PII dan tanpa nominal">
+      <bpmn:incoming>F04B_08</bpmn:incoming>
+      <bpmn:outgoing>F04B_11</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="B_E2" name="Rekap ditampilkan">
+      <bpmn:incoming>F04B_11</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="F04B_01" sourceRef="B_S1" targetRef="B_T1" />
+    <bpmn:sequenceFlow id="F04B_02" sourceRef="B_T1" targetRef="B_T2" />
+    <bpmn:sequenceFlow id="F04B_03" sourceRef="B_T2" targetRef="B_G1" />
+    <bpmn:sequenceFlow id="F04B_04" name="Ya" sourceRef="B_G1" targetRef="B_T4" />
+    <bpmn:sequenceFlow id="F04B_05" name="Tidak" sourceRef="B_G1" targetRef="B_T3" />
+    <bpmn:sequenceFlow id="F04B_06" sourceRef="B_T3" targetRef="B_T1" />
+    <bpmn:sequenceFlow id="F04B_07" sourceRef="B_T4" targetRef="B_G2" />
+    <bpmn:sequenceFlow id="F04B_08" name="Ya" sourceRef="B_G2" targetRef="B_T6" />
+    <bpmn:sequenceFlow id="F04B_09" name="Tidak" sourceRef="B_G2" targetRef="B_T5" />
+    <bpmn:sequenceFlow id="F04B_10" sourceRef="B_T5" targetRef="B_E1" />
+    <bpmn:sequenceFlow id="F04B_11" sourceRef="B_T6" targetRef="B_E2" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_1">
+    <bpmndi:BPMNPlane id="Plane_1" bpmnElement="Collab_FR_K9_004">
+      <bpmndi:BPMNShape id="Participant_04_A_di" bpmnElement="Participant_04_A" isHorizontal="true">
+        <dc:Bounds x="160" y="60" width="2350" height="520" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_04_A_Admin_di" bpmnElement="Lane_04_A_Admin" isHorizontal="true">
+        <dc:Bounds x="190" y="60" width="2320" height="140" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_04_A_Sistem_di" bpmnElement="Lane_04_A_Sistem" isHorizontal="true">
+        <dc:Bounds x="190" y="200" width="2320" height="380" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A_S1_di" bpmnElement="A_S1">
+        <dc:Bounds x="282" y="112" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A_T1_di" bpmnElement="A_T1">
+        <dc:Bounds x="430" y="85" width="160" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A_T2_di" bpmnElement="A_T2">
+        <dc:Bounds x="640" y="85" width="160" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A_G1_di" bpmnElement="A_G1" isMarkerVisible="true">
+        <dc:Bounds x="905" y="365" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A_T3_di" bpmnElement="A_T3">
+        <dc:Bounds x="850" y="475" width="160" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A_T4_di" bpmnElement="A_T4">
+        <dc:Bounds x="1060" y="345" width="160" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A_G2_di" bpmnElement="A_G2" isMarkerVisible="true">
+        <dc:Bounds x="1325" y="365" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A_T5_di" bpmnElement="A_T5">
+        <dc:Bounds x="1270" y="475" width="160" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A_E1_di" bpmnElement="A_E1">
+        <dc:Bounds x="1542" y="502" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A_G3_di" bpmnElement="A_G3" isMarkerVisible="true">
+        <dc:Bounds x="1535" y="365" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A_T6_di" bpmnElement="A_T6">
+        <dc:Bounds x="1480" y="215" width="160" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A_E2_di" bpmnElement="A_E2">
+        <dc:Bounds x="1752" y="242" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A_T7_di" bpmnElement="A_T7">
+        <dc:Bounds x="1690" y="345" width="160" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A_T8_di" bpmnElement="A_T8">
+        <dc:Bounds x="1900" y="85" width="160" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A_T9_di" bpmnElement="A_T9">
+        <dc:Bounds x="2110" y="345" width="160" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A_E3_di" bpmnElement="A_E3">
+        <dc:Bounds x="2382" y="372" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F04A_01_di" bpmnElement="F04A_01">
+        <di:waypoint x="318" y="130" />
+        <di:waypoint x="430" y="130" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F04A_02_di" bpmnElement="F04A_02">
+        <di:waypoint x="590" y="130" />
+        <di:waypoint x="640" y="130" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F04A_03_di" bpmnElement="F04A_03">
+        <di:waypoint x="800" y="130" />
+        <di:waypoint x="852" y="130" />
+        <di:waypoint x="852" y="390" />
+        <di:waypoint x="905" y="390" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F04A_04_di" bpmnElement="F04A_04">
+        <di:waypoint x="955" y="390" />
+        <di:waypoint x="1060" y="390" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F04A_05_di" bpmnElement="F04A_05">
+        <di:waypoint x="930" y="415" />
+        <di:waypoint x="930" y="475" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F04A_06_di" bpmnElement="F04A_06">
+        <di:waypoint x="850" y="520" />
+        <di:waypoint x="510" y="520" />
+        <di:waypoint x="510" y="175" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F04A_07_di" bpmnElement="F04A_07">
+        <di:waypoint x="1220" y="390" />
+        <di:waypoint x="1325" y="390" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F04A_08_di" bpmnElement="F04A_08">
+        <di:waypoint x="1375" y="390" />
+        <di:waypoint x="1535" y="390" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F04A_09_di" bpmnElement="F04A_09">
+        <di:waypoint x="1350" y="415" />
+        <di:waypoint x="1350" y="475" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F04A_10_di" bpmnElement="F04A_10">
+        <di:waypoint x="1430" y="520" />
+        <di:waypoint x="1542" y="520" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F04A_11_di" bpmnElement="F04A_11">
+        <di:waypoint x="1585" y="390" />
+        <di:waypoint x="1690" y="390" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F04A_12_di" bpmnElement="F04A_12">
+        <di:waypoint x="1560" y="365" />
+        <di:waypoint x="1560" y="305" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F04A_13_di" bpmnElement="F04A_13">
+        <di:waypoint x="1640" y="260" />
+        <di:waypoint x="1752" y="260" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F04A_14_di" bpmnElement="F04A_14">
+        <di:waypoint x="1850" y="390" />
+        <di:waypoint x="1875" y="390" />
+        <di:waypoint x="1875" y="130" />
+        <di:waypoint x="1900" y="130" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F04A_15_di" bpmnElement="F04A_15">
+        <di:waypoint x="2060" y="130" />
+        <di:waypoint x="2085" y="130" />
+        <di:waypoint x="2085" y="390" />
+        <di:waypoint x="2110" y="390" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F04A_16_di" bpmnElement="F04A_16">
+        <di:waypoint x="2270" y="390" />
+        <di:waypoint x="2382" y="390" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Participant_04_B_di" bpmnElement="Participant_04_B" isHorizontal="true">
+        <dc:Bounds x="160" y="630" width="1720" height="400" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_04_B_Admin_di" bpmnElement="Lane_04_B_Admin" isHorizontal="true">
+        <dc:Bounds x="190" y="630" width="1690" height="140" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_04_B_Sistem_di" bpmnElement="Lane_04_B_Sistem" isHorizontal="true">
+        <dc:Bounds x="190" y="770" width="1690" height="260" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B_S1_di" bpmnElement="B_S1">
+        <dc:Bounds x="282" y="682" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B_T1_di" bpmnElement="B_T1">
+        <dc:Bounds x="430" y="655" width="160" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B_T2_di" bpmnElement="B_T2">
+        <dc:Bounds x="640" y="655" width="160" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B_G1_di" bpmnElement="B_G1" isMarkerVisible="true">
+        <dc:Bounds x="905" y="815" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B_T3_di" bpmnElement="B_T3">
+        <dc:Bounds x="850" y="925" width="160" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B_T4_di" bpmnElement="B_T4">
+        <dc:Bounds x="1060" y="795" width="160" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B_G2_di" bpmnElement="B_G2" isMarkerVisible="true">
+        <dc:Bounds x="1325" y="815" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B_T5_di" bpmnElement="B_T5">
+        <dc:Bounds x="1270" y="925" width="160" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B_E1_di" bpmnElement="B_E1">
+        <dc:Bounds x="1542" y="952" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B_T6_di" bpmnElement="B_T6">
+        <dc:Bounds x="1480" y="795" width="160" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B_E2_di" bpmnElement="B_E2">
+        <dc:Bounds x="1752" y="822" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F04B_01_di" bpmnElement="F04B_01">
+        <di:waypoint x="318" y="700" />
+        <di:waypoint x="430" y="700" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F04B_02_di" bpmnElement="F04B_02">
+        <di:waypoint x="590" y="700" />
+        <di:waypoint x="640" y="700" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F04B_03_di" bpmnElement="F04B_03">
+        <di:waypoint x="800" y="700" />
+        <di:waypoint x="852" y="700" />
+        <di:waypoint x="852" y="840" />
+        <di:waypoint x="905" y="840" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F04B_04_di" bpmnElement="F04B_04">
+        <di:waypoint x="955" y="840" />
+        <di:waypoint x="1060" y="840" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F04B_05_di" bpmnElement="F04B_05">
+        <di:waypoint x="930" y="865" />
+        <di:waypoint x="930" y="925" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F04B_06_di" bpmnElement="F04B_06">
+        <di:waypoint x="850" y="970" />
+        <di:waypoint x="510" y="970" />
+        <di:waypoint x="510" y="745" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F04B_07_di" bpmnElement="F04B_07">
+        <di:waypoint x="1220" y="840" />
+        <di:waypoint x="1325" y="840" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F04B_08_di" bpmnElement="F04B_08">
+        <di:waypoint x="1375" y="840" />
+        <di:waypoint x="1480" y="840" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F04B_09_di" bpmnElement="F04B_09">
+        <di:waypoint x="1350" y="865" />
+        <di:waypoint x="1350" y="925" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F04B_10_di" bpmnElement="F04B_10">
+        <di:waypoint x="1430" y="970" />
+        <di:waypoint x="1542" y="970" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F04B_11_di" bpmnElement="F04B_11">
+        <di:waypoint x="1640" y="840" />
+        <di:waypoint x="1752" y="840" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

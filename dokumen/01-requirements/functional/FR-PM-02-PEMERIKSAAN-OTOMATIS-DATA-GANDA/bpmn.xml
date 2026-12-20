@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+ xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+ xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+ xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+ xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+ id="Definitions_FR_PM_02_Rev2" targetNamespace="https://bmtconnect.example/bpmn/fr-pm-02">
+ <bpmn:collaboration id="Collaboration_FR_PM_02">
+  <bpmn:participant id="Participant_BMT_Connect" name="BMT CONNECT — FR-PM-02 PEMERIKSAAN OTOMATIS DATA GANDA" processRef="Process_FR_PM_02"/>
+ </bpmn:collaboration>
+ <bpmn:process id="Process_FR_PM_02" name="FR-PM-02 Pemeriksaan Otomatis Data Ganda" isExecutable="false">
+  <bpmn:laneSet id="LaneSet_FR_PM_02">
+   <bpmn:lane id="Lane_Petugas" name="PETUGAS (Admin Pendataan / Staf Operasional)">
+    <bpmn:flowNodeRef>StartEvent_Mulai</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_Input</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_KlikSimpan</bpmn:flowNodeRef>
+    <bpmn:flowNodeRef>Gateway_Keputusan</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_Batalkan</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_Lanjut</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_IsiAlasan</bpmn:flowNodeRef><bpmn:flowNodeRef>Gateway_Alasan</bpmn:flowNodeRef>
+   </bpmn:lane>
+   <bpmn:lane id="Lane_Sistem" name="SISTEM BMT CONNECT">
+    <bpmn:flowNodeRef>Task_Pindai</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_Kemiripan</bpmn:flowNodeRef><bpmn:flowNodeRef>Gateway_Duplikat</bpmn:flowNodeRef>
+    <bpmn:flowNodeRef>Task_SimpanNormal</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_Modal</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_AuditBatal</bpmn:flowNodeRef>
+    <bpmn:flowNodeRef>Task_ValidasiAlasan</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_SimpanFlag</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_AuditAPI</bpmn:flowNodeRef>
+    <bpmn:flowNodeRef>EndEvent_Normal</bpmn:flowNodeRef><bpmn:flowNodeRef>EndEvent_Batal</bpmn:flowNodeRef><bpmn:flowNodeRef>EndEvent_Flag</bpmn:flowNodeRef>
+   </bpmn:lane>
+  </bpmn:laneSet>
+
+  <bpmn:startEvent id="StartEvent_Mulai" name="Mulai pengajuan pemohon baru"><bpmn:outgoing>F01</bpmn:outgoing></bpmn:startEvent>
+  <bpmn:userTask id="Task_Input" name="Mengisi form data pemohon baru"><bpmn:incoming>F01</bpmn:incoming><bpmn:outgoing>F02</bpmn:outgoing></bpmn:userTask>
+  <bpmn:userTask id="Task_KlikSimpan" name="Klik Simpan &amp; Cek Duplikasi"><bpmn:incoming>F02</bpmn:incoming><bpmn:outgoing>F03</bpmn:outgoing></bpmn:userTask>
+  <bpmn:serviceTask id="Task_Pindai" name="Pindai NIK dan Nomor KK pada tabel pemohon utama serta anggota keluarga"><bpmn:incoming>F03</bpmn:incoming><bpmn:outgoing>F04</bpmn:outgoing></bpmn:serviceTask>
+  <bpmn:serviceTask id="Task_Kemiripan" name="Hitung kemiripan gabungan Nama + Alamat (0–100%)"><bpmn:incoming>F04</bpmn:incoming><bpmn:outgoing>F05</bpmn:outgoing></bpmn:serviceTask>
+  <bpmn:exclusiveGateway id="Gateway_Duplikat" name="NIK/No. KK sama persis ATAU Nama + Alamat ≥ 80%?" gatewayDirection="Diverging"><bpmn:incoming>F05</bpmn:incoming><bpmn:outgoing>F06</bpmn:outgoing><bpmn:outgoing>F07</bpmn:outgoing></bpmn:exclusiveGateway>
+
+  <bpmn:serviceTask id="Task_SimpanNormal" name="Simpan data pemohon baru secara normal"><bpmn:incoming>F06</bpmn:incoming><bpmn:outgoing>F08</bpmn:outgoing></bpmn:serviceTask>
+  <bpmn:endEvent id="EndEvent_Normal" name="Selesai — data tersimpan"><bpmn:incoming>F08</bpmn:incoming></bpmn:endEvent>
+
+  <bpmn:serviceTask id="Task_Modal" name="Tampilkan modal Potensi Data Ganda Terdeteksi: nomor registrasi lama, persentase kemiripan, status terakhir"><bpmn:incoming>F07</bpmn:incoming><bpmn:outgoing>F09</bpmn:outgoing></bpmn:serviceTask>
+  <bpmn:exclusiveGateway id="Gateway_Keputusan" name="Keputusan petugas" gatewayDirection="Diverging"><bpmn:incoming>F09</bpmn:incoming><bpmn:outgoing>F10</bpmn:outgoing><bpmn:outgoing>F11</bpmn:outgoing></bpmn:exclusiveGateway>
+
+  <bpmn:userTask id="Task_Batalkan" name="Pilih Batalkan Pengajuan (Duplikat)"><bpmn:incoming>F10</bpmn:incoming><bpmn:outgoing>F12</bpmn:outgoing></bpmn:userTask>
+  <bpmn:serviceTask id="Task_AuditBatal" name="Jangan simpan data; catat log audit pembatalan"><bpmn:incoming>F12</bpmn:incoming><bpmn:outgoing>F13</bpmn:outgoing></bpmn:serviceTask>
+  <bpmn:endEvent id="EndEvent_Batal" name="Pengajuan dibatalkan — data tidak disimpan"><bpmn:incoming>F13</bpmn:incoming></bpmn:endEvent>
+
+  <bpmn:userTask id="Task_Lanjut" name="Pilih Lanjutkan sebagai DitandaiGanda"><bpmn:incoming>F11</bpmn:incoming><bpmn:outgoing>F14</bpmn:outgoing></bpmn:userTask>
+  <bpmn:userTask id="Task_IsiAlasan" name="Isi alasan pengajuan dilanjutkan"><bpmn:incoming>F14</bpmn:incoming><bpmn:incoming>F19</bpmn:incoming><bpmn:outgoing>F15</bpmn:outgoing></bpmn:userTask>
+  <bpmn:exclusiveGateway id="Gateway_Alasan" name="Alasan sudah diisi?" gatewayDirection="Diverging"><bpmn:incoming>F15</bpmn:incoming><bpmn:outgoing>F16</bpmn:outgoing><bpmn:outgoing>F17</bpmn:outgoing></bpmn:exclusiveGateway>
+  <bpmn:serviceTask id="Task_ValidasiAlasan" name="Tampilkan pesan wajib mengisi alasan"><bpmn:incoming>F17</bpmn:incoming><bpmn:outgoing>F19</bpmn:outgoing></bpmn:serviceTask>
+  <bpmn:serviceTask id="Task_SimpanFlag" name="Simpan pengajuan dengan status DitandaiGanda"><bpmn:incoming>F16</bpmn:incoming><bpmn:outgoing>F20</bpmn:outgoing></bpmn:serviceTask>
+  <bpmn:serviceTask id="Task_AuditAPI" name="Catat alasan dan keputusan pada riwayat audit; sertakan penanda duplikasi dan alasan pada payload API Kelompok 10"><bpmn:incoming>F20</bpmn:incoming><bpmn:outgoing>F22</bpmn:outgoing></bpmn:serviceTask>
+  <bpmn:endEvent id="EndEvent_Flag" name="Selesai — ditandai ganda"><bpmn:incoming>F22</bpmn:incoming></bpmn:endEvent>
+
+  <bpmn:sequenceFlow id="F01" sourceRef="StartEvent_Mulai" targetRef="Task_Input"/>
+  <bpmn:sequenceFlow id="F02" sourceRef="Task_Input" targetRef="Task_KlikSimpan"/>
+  <bpmn:sequenceFlow id="F03" sourceRef="Task_KlikSimpan" targetRef="Task_Pindai"/>
+  <bpmn:sequenceFlow id="F04" sourceRef="Task_Pindai" targetRef="Task_Kemiripan"/>
+  <bpmn:sequenceFlow id="F05" sourceRef="Task_Kemiripan" targetRef="Gateway_Duplikat"/>
+  <bpmn:sequenceFlow id="F06" name="Tidak ada kecocokan" sourceRef="Gateway_Duplikat" targetRef="Task_SimpanNormal"/>
+  <bpmn:sequenceFlow id="F07" name="Ada kecocokan" sourceRef="Gateway_Duplikat" targetRef="Task_Modal"/>
+  <bpmn:sequenceFlow id="F08" sourceRef="Task_SimpanNormal" targetRef="EndEvent_Normal"/>
+  <bpmn:sequenceFlow id="F09" sourceRef="Task_Modal" targetRef="Gateway_Keputusan"/>
+  <bpmn:sequenceFlow id="F10" name="Batalkan" sourceRef="Gateway_Keputusan" targetRef="Task_Batalkan"/>
+  <bpmn:sequenceFlow id="F11" name="Lanjutkan" sourceRef="Gateway_Keputusan" targetRef="Task_Lanjut"/>
+  <bpmn:sequenceFlow id="F12" sourceRef="Task_Batalkan" targetRef="Task_AuditBatal"/>
+  <bpmn:sequenceFlow id="F13" sourceRef="Task_AuditBatal" targetRef="EndEvent_Batal"/>
+  <bpmn:sequenceFlow id="F14" sourceRef="Task_Lanjut" targetRef="Task_IsiAlasan"/>
+  <bpmn:sequenceFlow id="F15" sourceRef="Task_IsiAlasan" targetRef="Gateway_Alasan"/>
+  <bpmn:sequenceFlow id="F16" name="Ya" sourceRef="Gateway_Alasan" targetRef="Task_SimpanFlag"/>
+  <bpmn:sequenceFlow id="F17" name="Tidak" sourceRef="Gateway_Alasan" targetRef="Task_ValidasiAlasan"/>
+  <bpmn:sequenceFlow id="F19" sourceRef="Task_ValidasiAlasan" targetRef="Task_IsiAlasan"/>
+  <bpmn:sequenceFlow id="F20" sourceRef="Task_SimpanFlag" targetRef="Task_AuditAPI"/>
+  <bpmn:sequenceFlow id="F22" sourceRef="Task_AuditAPI" targetRef="EndEvent_Flag"/>
+
+  <bpmn:textAnnotation id="Note_Kriteria"><bpmn:text>Kriteria deteksi:
+• NIK atau Nomor KK sama persis
+• ATAU kemiripan gabungan Nama + Alamat ≥ 80%
+Cakupan: tabel pemohon utama dan tabel anggota keluarga.</bpmn:text></bpmn:textAnnotation>
+  <bpmn:association id="A_Kriteria" sourceRef="Gateway_Duplikat" targetRef="Note_Kriteria"/>
+  <bpmn:textAnnotation id="Note_Isu"><bpmn:text>ISU TERBUKA FR: jika pemindaian gagal akibat gangguan basis data, usulan perilaku adalah blokir penyimpanan dan tampilkan pesan galat. Perlu konfirmasi.</bpmn:text></bpmn:textAnnotation>
+  <bpmn:association id="A_Isu" sourceRef="Task_Pindai" targetRef="Note_Isu"/>
+  <bpmn:textAnnotation id="Note_Status"><bpmn:text>Asumsi FR: status DitandaiGanda tetap dapat dilanjutkan ke SiapVerifikasi apabila dokumen lengkap.</bpmn:text></bpmn:textAnnotation>
+  <bpmn:association id="A_Status" sourceRef="Task_SimpanFlag" targetRef="Note_Status"/>
+ </bpmn:process>
+
+ <bpmndi:BPMNDiagram id="Diagram_FR_PM_02">
+  <bpmndi:BPMNPlane id="Plane_FR_PM_02" bpmnElement="Collaboration_FR_PM_02">
+   <bpmndi:BPMNShape id="Shape_Participant" bpmnElement="Participant_BMT_Connect" isHorizontal="true"><dc:Bounds x="80" y="80" width="3100" height="1120"/></bpmndi:BPMNShape>
+   <bpmndi:BPMNShape id="Shape_Lane_Petugas" bpmnElement="Lane_Petugas" isHorizontal="true"><dc:Bounds x="110" y="80" width="3070" height="470"/></bpmndi:BPMNShape>
+   <bpmndi:BPMNShape id="Shape_Lane_Sistem" bpmnElement="Lane_Sistem" isHorizontal="true"><dc:Bounds x="110" y="550" width="3070" height="650"/></bpmndi:BPMNShape>
+
+   <bpmndi:BPMNShape id="S_Start" bpmnElement="StartEvent_Mulai"><dc:Bounds x="155" y="275" width="40" height="40"/></bpmndi:BPMNShape>
+   <bpmndi:BPMNShape id="S_Input" bpmnElement="Task_Input"><dc:Bounds x="245" y="245" width="165" height="100"/></bpmndi:BPMNShape>
+   <bpmndi:BPMNShape id="S_Click" bpmnElement="Task_KlikSimpan"><dc:Bounds x="465" y="245" width="185" height="100"/></bpmndi:BPMNShape>
+
+   <bpmndi:BPMNShape id="S_Scan" bpmnElement="Task_Pindai"><dc:Bounds x="735" y="755" width="210" height="115"/></bpmndi:BPMNShape>
+   <bpmndi:BPMNShape id="S_Similarity" bpmnElement="Task_Kemiripan"><dc:Bounds x="1010" y="755" width="205" height="115"/></bpmndi:BPMNShape>
+   <bpmndi:BPMNShape id="S_GDup" bpmnElement="Gateway_Duplikat" isMarkerVisible="true"><dc:Bounds x="1290" y="787" width="55" height="55"/></bpmndi:BPMNShape>
+
+   <bpmndi:BPMNShape id="S_SaveNormal" bpmnElement="Task_SimpanNormal"><dc:Bounds x="1460" y="620" width="205" height="100"/></bpmndi:BPMNShape>
+   <bpmndi:BPMNShape id="S_EndNormal" bpmnElement="EndEvent_Normal"><dc:Bounds x="1775" y="652" width="42" height="42"/></bpmndi:BPMNShape>
+
+   <bpmndi:BPMNShape id="S_Modal" bpmnElement="Task_Modal"><dc:Bounds x="1460" y="900" width="235" height="125"/></bpmndi:BPMNShape>
+   <bpmndi:BPMNShape id="S_GDecision" bpmnElement="Gateway_Keputusan" isMarkerVisible="true"><dc:Bounds x="1790" y="270" width="55" height="55"/></bpmndi:BPMNShape>
+
+   <bpmndi:BPMNShape id="S_Cancel" bpmnElement="Task_Batalkan"><dc:Bounds x="1950" y="125" width="205" height="100"/></bpmndi:BPMNShape>
+   <bpmndi:BPMNShape id="S_AuditCancel" bpmnElement="Task_AuditBatal"><dc:Bounds x="2240" y="620" width="220" height="105"/></bpmndi:BPMNShape>
+   <bpmndi:BPMNShape id="S_EndCancel" bpmnElement="EndEvent_Batal"><dc:Bounds x="2585" y="652" width="42" height="42"/></bpmndi:BPMNShape>
+
+   <bpmndi:BPMNShape id="S_Continue" bpmnElement="Task_Lanjut"><dc:Bounds x="1950" y="365" width="220" height="100"/></bpmndi:BPMNShape>
+   <bpmndi:BPMNShape id="S_Reason" bpmnElement="Task_IsiAlasan"><dc:Bounds x="2260" y="365" width="190" height="100"/></bpmndi:BPMNShape>
+   <bpmndi:BPMNShape id="S_GReason" bpmnElement="Gateway_Alasan" isMarkerVisible="true"><dc:Bounds x="2530" y="387" width="55" height="55"/></bpmndi:BPMNShape>
+   <bpmndi:BPMNShape id="S_ReasonError" bpmnElement="Task_ValidasiAlasan"><dc:Bounds x="2480" y="900" width="220" height="100"/></bpmndi:BPMNShape>
+   <bpmndi:BPMNShape id="S_SaveFlag" bpmnElement="Task_SimpanFlag"><dc:Bounds x="2700" y="760" width="205" height="100"/></bpmndi:BPMNShape>
+   <bpmndi:BPMNShape id="S_AuditAPI" bpmnElement="Task_AuditAPI"><dc:Bounds x="2950" y="760" width="190" height="115"/></bpmndi:BPMNShape>
+   <bpmndi:BPMNShape id="S_EndFlag" bpmnElement="EndEvent_Flag"><dc:Bounds x="3150" y="797" width="42" height="42"/></bpmndi:BPMNShape>
+
+   <bpmndi:BPMNShape id="S_NoteCriteria" bpmnElement="Note_Kriteria"><dc:Bounds x="1190" y="1035" width="270" height="130"/></bpmndi:BPMNShape>
+   <bpmndi:BPMNShape id="S_NoteIssue" bpmnElement="Note_Isu"><dc:Bounds x="700" y="965" width="360" height="155"/></bpmndi:BPMNShape>
+   <bpmndi:BPMNShape id="S_NoteStatus" bpmnElement="Note_Status"><dc:Bounds x="2700" y="930" width="390" height="95"/></bpmndi:BPMNShape>
+
+   <bpmndi:BPMNEdge id="E01" bpmnElement="F01"><di:waypoint x="195" y="295"/><di:waypoint x="245" y="295"/></bpmndi:BPMNEdge>
+   <bpmndi:BPMNEdge id="E02" bpmnElement="F02"><di:waypoint x="410" y="295"/><di:waypoint x="465" y="295"/></bpmndi:BPMNEdge>
+   <bpmndi:BPMNEdge id="E03" bpmnElement="F03"><di:waypoint x="557" y="345"/><di:waypoint x="557" y="812"/><di:waypoint x="735" y="812"/></bpmndi:BPMNEdge>
+   <bpmndi:BPMNEdge id="E04" bpmnElement="F04"><di:waypoint x="945" y="812"/><di:waypoint x="1010" y="812"/></bpmndi:BPMNEdge>
+   <bpmndi:BPMNEdge id="E05" bpmnElement="F05"><di:waypoint x="1215" y="812"/><di:waypoint x="1290" y="814"/></bpmndi:BPMNEdge>
+
+   <bpmndi:BPMNEdge id="E06" bpmnElement="F06"><di:waypoint x="1317" y="787"/><di:waypoint x="1317" y="670"/><di:waypoint x="1460" y="670"/></bpmndi:BPMNEdge>
+   <bpmndi:BPMNEdge id="E07" bpmnElement="F07"><di:waypoint x="1345" y="814"/><di:waypoint x="1400" y="814"/><di:waypoint x="1400" y="962"/><di:waypoint x="1460" y="962"/></bpmndi:BPMNEdge>
+   <bpmndi:BPMNEdge id="E08" bpmnElement="F08"><di:waypoint x="1665" y="670"/><di:waypoint x="1775" y="673"/></bpmndi:BPMNEdge>
+
+   <bpmndi:BPMNEdge id="E09" bpmnElement="F09"><di:waypoint x="1695" y="962"/><di:waypoint x="1817" y="962"/><di:waypoint x="1817" y="325"/></bpmndi:BPMNEdge>
+   <bpmndi:BPMNEdge id="E10" bpmnElement="F10"><di:waypoint x="1817" y="270"/><di:waypoint x="1817" y="175"/><di:waypoint x="1950" y="175"/></bpmndi:BPMNEdge>
+   <bpmndi:BPMNEdge id="E11" bpmnElement="F11"><di:waypoint x="1817" y="325"/><di:waypoint x="1817" y="415"/><di:waypoint x="1950" y="415"/></bpmndi:BPMNEdge>
+
+   <bpmndi:BPMNEdge id="E12" bpmnElement="F12"><di:waypoint x="2155" y="175"/><di:waypoint x="2190" y="175"/><di:waypoint x="2190" y="672"/><di:waypoint x="2240" y="672"/></bpmndi:BPMNEdge>
+   <bpmndi:BPMNEdge id="E13" bpmnElement="F13"><di:waypoint x="2460" y="672"/><di:waypoint x="2585" y="673"/></bpmndi:BPMNEdge>
+
+   <bpmndi:BPMNEdge id="E14" bpmnElement="F14"><di:waypoint x="2170" y="415"/><di:waypoint x="2260" y="415"/></bpmndi:BPMNEdge>
+   <bpmndi:BPMNEdge id="E15" bpmnElement="F15"><di:waypoint x="2450" y="415"/><di:waypoint x="2530" y="415"/></bpmndi:BPMNEdge>
+   <bpmndi:BPMNEdge id="E16" bpmnElement="F16"><di:waypoint x="2585" y="415"/><di:waypoint x="2635" y="415"/><di:waypoint x="2635" y="810"/><di:waypoint x="2700" y="810"/></bpmndi:BPMNEdge>
+   <bpmndi:BPMNEdge id="E17" bpmnElement="F17"><di:waypoint x="2557" y="442"/><di:waypoint x="2557" y="900"/></bpmndi:BPMNEdge>
+   <bpmndi:BPMNEdge id="E19" bpmnElement="F19"><di:waypoint x="2480" y="950"/><di:waypoint x="2220" y="950"/><di:waypoint x="2220" y="465"/><di:waypoint x="2355" y="465"/></bpmndi:BPMNEdge>
+   <bpmndi:BPMNEdge id="E20" bpmnElement="F20"><di:waypoint x="2905" y="810"/><di:waypoint x="2950" y="817"/></bpmndi:BPMNEdge>
+   <bpmndi:BPMNEdge id="E22" bpmnElement="F22"><di:waypoint x="3140" y="817"/><di:waypoint x="3150" y="818"/></bpmndi:BPMNEdge>
+
+   <bpmndi:BPMNEdge id="EA1" bpmnElement="A_Kriteria"><di:waypoint x="1317" y="842"/><di:waypoint x="1325" y="1035"/></bpmndi:BPMNEdge>
+   <bpmndi:BPMNEdge id="EA2" bpmnElement="A_Isu"><di:waypoint x="840" y="870"/><di:waypoint x="850" y="965"/></bpmndi:BPMNEdge>
+   <bpmndi:BPMNEdge id="EA3" bpmnElement="A_Status"><di:waypoint x="2802" y="860"/><di:waypoint x="2820" y="930"/></bpmndi:BPMNEdge>
+  </bpmndi:BPMNPlane>
+ </bpmndi:BPMNDiagram>
+</bpmn:definitions>

@@ -1,0 +1,388 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Defs_FR_PM_03" targetNamespace="https://bmtconnect.example/bpmn/fr-pm-03" exporter="BPMN.io compatible XML" exporterVersion="1.0">
+  <bpmn:collaboration id="Collab_FR_PM_03">
+    <bpmn:participant id="Participant_1" name="BMT Connect — FR-PM-03" processRef="Process_1"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Process_1" name="Unggah Dokumen Pendukung Terenkripsi &amp; Handoff Siap Verifikasi" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_Petugas" name="Petugas (Admin Pendataan / Staf Operasional)">
+        <bpmn:flowNodeRef>Start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Open</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Select</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Description</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Action</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Preview</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>View</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>AfterPreview</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Mark</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Sistem" name="Sistem BMT Connect">
+        <bpmn:flowNodeRef>Format</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>BadFormat</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Size</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>BadSize</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Other</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>DescValid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>BadDesc</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>StoreRequest</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Metadata</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>List</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SignedURL</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Audit</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Complete</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Disabled</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Status</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>API</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Storage" name="Object Storage Privat">
+        <bpmn:flowNodeRef>Save</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Kelompok10" name="Kelompok 10">
+        <bpmn:flowNodeRef>Fetch</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start" name="Mulai"/>
+    <bpmn:userTask id="Open" name="Buka Detail Pemohon"/>
+    <bpmn:userTask id="Select" name="Pilih jenis dokumen dan berkas"/>
+    <bpmn:exclusiveGateway id="Format" name="Format PDF / JPG / PNG?"/>
+    <bpmn:task id="BadFormat" name="Tampilkan pesan format tidak didukung"/>
+    <bpmn:exclusiveGateway id="Size" name="Ukuran &gt; 0 byte dan ≤ 5 MB?"/>
+    <bpmn:task id="BadSize" name="Tampilkan pesan ukuran tidak valid / berkas kosong"/>
+    <bpmn:exclusiveGateway id="Other" name="Jenis dokumen = Lainnya?"/>
+    <bpmn:userTask id="Description" name="Isi keterangan dokumen"/>
+    <bpmn:exclusiveGateway id="DescValid" name="Keterangan terisi?"/>
+    <bpmn:task id="BadDesc" name="Tampilkan pesan keterangan wajib diisi"/>
+    <bpmn:serviceTask id="StoreRequest" name="Proses penyimpanan dokumen"/>
+    <bpmn:serviceTask id="Save" name="Simpan berkas terenkripsi AES-256"/>
+    <bpmn:serviceTask id="Metadata" name="Catat metadata dokumen"/>
+    <bpmn:task id="List" name="Tampilkan dokumen pada daftar"/>
+    <bpmn:exclusiveGateway id="Action" name="Aksi petugas?"/>
+    <bpmn:userTask id="Preview" name="Klik pratinjau dokumen"/>
+    <bpmn:serviceTask id="SignedURL" name="Buat pre-signed URL (5 menit)"/>
+    <bpmn:serviceTask id="Audit" name="Catat VIEW_DOC pada log audit"/>
+    <bpmn:userTask id="View" name="Lihat pratinjau dokumen"/>
+    <bpmn:exclusiveGateway id="AfterPreview" name="Lanjut ke pemeriksaan handoff?"/>
+    <bpmn:exclusiveGateway id="Complete" name="Biodata, susunan keluarga, dan dokumen wajib lengkap?"/>
+    <bpmn:task id="Disabled" name="Tombol Tandai Siap Verifikasi nonaktif"/>
+    <bpmn:userTask id="Mark" name="Klik Tandai Siap Verifikasi (Kel. 10)"/>
+    <bpmn:serviceTask id="Status" name="Ubah status menjadi SiapVerifikasi"/>
+    <bpmn:serviceTask id="API" name="Sediakan data melalui API ready-for-verification"/>
+    <bpmn:task id="Fetch" name="Kelompok 10 menarik data melalui API"/>
+    <bpmn:endEvent id="End" name="Handoff tersedia untuk Kelompok 10"/>
+    <bpmn:sequenceFlow id="f01" sourceRef="Start" targetRef="Open"/>
+    <bpmn:sequenceFlow id="f02" sourceRef="Open" targetRef="Select"/>
+    <bpmn:sequenceFlow id="f03" sourceRef="Select" targetRef="Format"/>
+    <bpmn:sequenceFlow id="f04" sourceRef="Format" targetRef="Size" name="Ya"/>
+    <bpmn:sequenceFlow id="f05" sourceRef="Format" targetRef="BadFormat" name="Tidak"/>
+    <bpmn:sequenceFlow id="f06" sourceRef="BadFormat" targetRef="Select" name="Ulangi"/>
+    <bpmn:sequenceFlow id="f07" sourceRef="Size" targetRef="Other" name="Ya"/>
+    <bpmn:sequenceFlow id="f08" sourceRef="Size" targetRef="BadSize" name="Tidak"/>
+    <bpmn:sequenceFlow id="f09" sourceRef="BadSize" targetRef="Select" name="Ulangi"/>
+    <bpmn:sequenceFlow id="f10" sourceRef="Other" targetRef="Description" name="Ya"/>
+    <bpmn:sequenceFlow id="f11" sourceRef="Other" targetRef="StoreRequest" name="Tidak"/>
+    <bpmn:sequenceFlow id="f12" sourceRef="Description" targetRef="DescValid"/>
+    <bpmn:sequenceFlow id="f13" sourceRef="DescValid" targetRef="StoreRequest" name="Ya"/>
+    <bpmn:sequenceFlow id="f14" sourceRef="DescValid" targetRef="BadDesc" name="Tidak"/>
+    <bpmn:sequenceFlow id="f15" sourceRef="BadDesc" targetRef="Description" name="Lengkapi keterangan"/>
+    <bpmn:sequenceFlow id="f16" sourceRef="StoreRequest" targetRef="Save"/>
+    <bpmn:sequenceFlow id="f17" sourceRef="Save" targetRef="Metadata"/>
+    <bpmn:sequenceFlow id="f18" sourceRef="Metadata" targetRef="List"/>
+    <bpmn:sequenceFlow id="f19" sourceRef="List" targetRef="Action"/>
+    <bpmn:sequenceFlow id="f20" sourceRef="Action" targetRef="Preview" name="Pratinjau"/>
+    <bpmn:sequenceFlow id="f21" sourceRef="Preview" targetRef="SignedURL"/>
+    <bpmn:sequenceFlow id="f22" sourceRef="SignedURL" targetRef="Audit"/>
+    <bpmn:sequenceFlow id="f23" sourceRef="Audit" targetRef="View"/>
+    <bpmn:sequenceFlow id="f24" sourceRef="View" targetRef="AfterPreview"/>
+    <bpmn:sequenceFlow id="f25" sourceRef="AfterPreview" targetRef="Complete" name="Ya"/>
+    <bpmn:sequenceFlow id="f26" sourceRef="Action" targetRef="Complete" name="Handoff"/>
+    <bpmn:sequenceFlow id="f27" sourceRef="Complete" targetRef="Disabled" name="Tidak"/>
+    <bpmn:sequenceFlow id="f28" sourceRef="Disabled" targetRef="Action" name="Kembali"/>
+    <bpmn:sequenceFlow id="f29" sourceRef="Complete" targetRef="Mark" name="Ya"/>
+    <bpmn:sequenceFlow id="f30" sourceRef="Mark" targetRef="Status"/>
+    <bpmn:sequenceFlow id="f31" sourceRef="Status" targetRef="API"/>
+    <bpmn:sequenceFlow id="f32" sourceRef="API" targetRef="Fetch"/>
+    <bpmn:sequenceFlow id="f33" sourceRef="Fetch" targetRef="End"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_1">
+    <bpmndi:BPMNPlane id="Plane_1" bpmnElement="Participant_1">
+      <bpmndi:BPMNShape id="Participant_1_di" bpmnElement="Participant_1" isHorizontal="true">
+        <dc:Bounds x="40" y="20" width="3100" height="880"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Petugas_di" bpmnElement="Lane_Petugas" isHorizontal="true">
+        <dc:Bounds x="40" y="20" width="3100" height="220"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Sistem_di" bpmnElement="Lane_Sistem" isHorizontal="true">
+        <dc:Bounds x="40" y="240" width="3100" height="220"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Storage_di" bpmnElement="Lane_Storage" isHorizontal="true">
+        <dc:Bounds x="40" y="460" width="3100" height="220"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Kelompok10_di" bpmnElement="Lane_Kelompok10" isHorizontal="true">
+        <dc:Bounds x="40" y="680" width="3100" height="220"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_di" bpmnElement="Start">
+        <dc:Bounds x="70" y="105" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Open_di" bpmnElement="Open">
+        <dc:Bounds x="140" y="84" width="135" height="78"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Select_di" bpmnElement="Select">
+        <dc:Bounds x="310" y="84" width="155" height="78"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Format_di" bpmnElement="Format">
+        <dc:Bounds x="500" y="290" width="54" height="54"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BadFormat_di" bpmnElement="BadFormat">
+        <dc:Bounds x="470" y="385" width="160" height="76"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Size_di" bpmnElement="Size">
+        <dc:Bounds x="650" y="290" width="54" height="54"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BadSize_di" bpmnElement="BadSize">
+        <dc:Bounds x="620" y="385" width="170" height="76"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Other_di" bpmnElement="Other">
+        <dc:Bounds x="800" y="290" width="54" height="54"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Description_di" bpmnElement="Description">
+        <dc:Bounds x="830" y="84" width="150" height="78"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DescValid_di" bpmnElement="DescValid">
+        <dc:Bounds x="990" y="290" width="54" height="54"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BadDesc_di" bpmnElement="BadDesc">
+        <dc:Bounds x="960" y="385" width="160" height="76"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StoreRequest_di" bpmnElement="StoreRequest">
+        <dc:Bounds x="1140" y="275" width="155" height="78"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Save_di" bpmnElement="Save">
+        <dc:Bounds x="1350" y="520" width="165" height="78"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Metadata_di" bpmnElement="Metadata">
+        <dc:Bounds x="1550" y="275" width="145" height="78"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="List_di" bpmnElement="List">
+        <dc:Bounds x="1730" y="275" width="145" height="78"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Action_di" bpmnElement="Action">
+        <dc:Bounds x="1915" y="96" width="54" height="54"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Preview_di" bpmnElement="Preview">
+        <dc:Bounds x="2020" y="30" width="145" height="76"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SignedURL_di" bpmnElement="SignedURL">
+        <dc:Bounds x="2200" y="275" width="155" height="78"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Audit_di" bpmnElement="Audit">
+        <dc:Bounds x="2390" y="275" width="155" height="78"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="View_di" bpmnElement="View">
+        <dc:Bounds x="2580" y="30" width="145" height="76"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AfterPreview_di" bpmnElement="AfterPreview">
+        <dc:Bounds x="2750" y="96" width="54" height="54"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Complete_di" bpmnElement="Complete">
+        <dc:Bounds x="1980" y="390" width="64" height="64"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Disabled_di" bpmnElement="Disabled">
+        <dc:Bounds x="2070" y="485" width="175" height="76"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Mark_di" bpmnElement="Mark">
+        <dc:Bounds x="2190" y="84" width="180" height="78"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Status_di" bpmnElement="Status">
+        <dc:Bounds x="2410" y="275" width="165" height="78"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="API_di" bpmnElement="API">
+        <dc:Bounds x="2610" y="275" width="185" height="78"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Fetch_di" bpmnElement="Fetch">
+        <dc:Bounds x="2840" y="745" width="175" height="78"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_di" bpmnElement="End">
+        <dc:Bounds x="3060" y="766" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="f01_di" bpmnElement="f01">
+        <di:waypoint x="106" y="123"/>
+        <di:waypoint x="140" y="123"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f02_di" bpmnElement="f02">
+        <di:waypoint x="275" y="123"/>
+        <di:waypoint x="310" y="123"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f03_di" bpmnElement="f03">
+        <di:waypoint x="388" y="162"/>
+        <di:waypoint x="388" y="226"/>
+        <di:waypoint x="527" y="226"/>
+        <di:waypoint x="527" y="290"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f04_di" bpmnElement="f04">
+        <di:waypoint x="554" y="317"/>
+        <di:waypoint x="650" y="317"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f05_di" bpmnElement="f05">
+        <di:waypoint x="527" y="344"/>
+        <di:waypoint x="527" y="364"/>
+        <di:waypoint x="550" y="364"/>
+        <di:waypoint x="550" y="385"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f06_di" bpmnElement="f06">
+        <di:waypoint x="550" y="385"/>
+        <di:waypoint x="550" y="274"/>
+        <di:waypoint x="388" y="274"/>
+        <di:waypoint x="388" y="162"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f07_di" bpmnElement="f07">
+        <di:waypoint x="704" y="317"/>
+        <di:waypoint x="800" y="317"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f08_di" bpmnElement="f08">
+        <di:waypoint x="677" y="344"/>
+        <di:waypoint x="677" y="364"/>
+        <di:waypoint x="705" y="364"/>
+        <di:waypoint x="705" y="385"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f09_di" bpmnElement="f09">
+        <di:waypoint x="620" y="423"/>
+        <di:waypoint x="542" y="423"/>
+        <di:waypoint x="542" y="123"/>
+        <di:waypoint x="465" y="123"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f10_di" bpmnElement="f10">
+        <di:waypoint x="827" y="290"/>
+        <di:waypoint x="827" y="226"/>
+        <di:waypoint x="905" y="226"/>
+        <di:waypoint x="905" y="162"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f11_di" bpmnElement="f11">
+        <di:waypoint x="854" y="317"/>
+        <di:waypoint x="1140" y="314"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f12_di" bpmnElement="f12">
+        <di:waypoint x="905" y="162"/>
+        <di:waypoint x="905" y="226"/>
+        <di:waypoint x="1017" y="226"/>
+        <di:waypoint x="1017" y="290"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f13_di" bpmnElement="f13">
+        <di:waypoint x="1044" y="317"/>
+        <di:waypoint x="1140" y="314"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f14_di" bpmnElement="f14">
+        <di:waypoint x="1017" y="344"/>
+        <di:waypoint x="1017" y="364"/>
+        <di:waypoint x="1040" y="364"/>
+        <di:waypoint x="1040" y="385"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f15_di" bpmnElement="f15">
+        <di:waypoint x="1040" y="385"/>
+        <di:waypoint x="1040" y="274"/>
+        <di:waypoint x="905" y="274"/>
+        <di:waypoint x="905" y="162"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f16_di" bpmnElement="f16">
+        <di:waypoint x="1218" y="353"/>
+        <di:waypoint x="1218" y="436"/>
+        <di:waypoint x="1432" y="436"/>
+        <di:waypoint x="1432" y="520"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f17_di" bpmnElement="f17">
+        <di:waypoint x="1432" y="520"/>
+        <di:waypoint x="1432" y="436"/>
+        <di:waypoint x="1622" y="436"/>
+        <di:waypoint x="1622" y="353"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f18_di" bpmnElement="f18">
+        <di:waypoint x="1695" y="314"/>
+        <di:waypoint x="1730" y="314"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f19_di" bpmnElement="f19">
+        <di:waypoint x="1802" y="275"/>
+        <di:waypoint x="1802" y="212"/>
+        <di:waypoint x="1942" y="212"/>
+        <di:waypoint x="1942" y="150"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f20_di" bpmnElement="f20">
+        <di:waypoint x="1969" y="123"/>
+        <di:waypoint x="1994" y="123"/>
+        <di:waypoint x="1994" y="68"/>
+        <di:waypoint x="2020" y="68"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f21_di" bpmnElement="f21">
+        <di:waypoint x="2092" y="106"/>
+        <di:waypoint x="2092" y="190"/>
+        <di:waypoint x="2278" y="190"/>
+        <di:waypoint x="2278" y="275"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f22_di" bpmnElement="f22">
+        <di:waypoint x="2355" y="314"/>
+        <di:waypoint x="2390" y="314"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f23_di" bpmnElement="f23">
+        <di:waypoint x="2468" y="275"/>
+        <di:waypoint x="2468" y="190"/>
+        <di:waypoint x="2652" y="190"/>
+        <di:waypoint x="2652" y="106"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f24_di" bpmnElement="f24">
+        <di:waypoint x="2725" y="68"/>
+        <di:waypoint x="2738" y="68"/>
+        <di:waypoint x="2738" y="123"/>
+        <di:waypoint x="2750" y="123"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f25_di" bpmnElement="f25">
+        <di:waypoint x="2750" y="123"/>
+        <di:waypoint x="2397" y="123"/>
+        <di:waypoint x="2397" y="422"/>
+        <di:waypoint x="2044" y="422"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f26_di" bpmnElement="f26">
+        <di:waypoint x="1942" y="150"/>
+        <di:waypoint x="1942" y="270"/>
+        <di:waypoint x="2012" y="270"/>
+        <di:waypoint x="2012" y="390"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f27_di" bpmnElement="f27">
+        <di:waypoint x="2044" y="422"/>
+        <di:waypoint x="2057" y="422"/>
+        <di:waypoint x="2057" y="523"/>
+        <di:waypoint x="2070" y="523"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f28_di" bpmnElement="f28">
+        <di:waypoint x="2158" y="485"/>
+        <di:waypoint x="2158" y="318"/>
+        <di:waypoint x="1942" y="318"/>
+        <di:waypoint x="1942" y="150"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f29_di" bpmnElement="f29">
+        <di:waypoint x="2012" y="390"/>
+        <di:waypoint x="2012" y="276"/>
+        <di:waypoint x="2280" y="276"/>
+        <di:waypoint x="2280" y="162"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f30_di" bpmnElement="f30">
+        <di:waypoint x="2370" y="123"/>
+        <di:waypoint x="2390" y="123"/>
+        <di:waypoint x="2390" y="314"/>
+        <di:waypoint x="2410" y="314"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f31_di" bpmnElement="f31">
+        <di:waypoint x="2575" y="314"/>
+        <di:waypoint x="2610" y="314"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f32_di" bpmnElement="f32">
+        <di:waypoint x="2702" y="353"/>
+        <di:waypoint x="2702" y="549"/>
+        <di:waypoint x="2928" y="549"/>
+        <di:waypoint x="2928" y="745"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f33_di" bpmnElement="f33">
+        <di:waypoint x="3015" y="784"/>
+        <di:waypoint x="3060" y="784"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
